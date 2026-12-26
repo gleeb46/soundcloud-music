@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b10">
+  <title>Soundwave — Music Search</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0b10;--panel:#14141d;--panel2:#1b1b27;--text:#f7f7fb;--muted:#9292a5;--line:#292938;--accent:#a78bfa;--accent2:#7c3aed;--green:#9be7c4}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#282044 0%,var(--bg) 50%);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input{font:inherit}button{cursor:pointer}.shell{max-width:1040px;margin:auto;padding:24px 22px 48px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#c4b5fd,#7c3aed);color:#100b1d;font-size:22px;box-shadow:0 8px 28px #7c3aed44}
+    .top-note{color:var(--muted);font-size:12px}.hero{text-align:center;margin:34px auto 28px;max-width:700px}.eyebrow{color:#c4b5fd;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.06;letter-spacing:-2px;margin:12px 0}.hero p{color:var(--muted);margin:0}
+    .search-wrap{max-width:760px;margin:28px auto 0;background:#171621;border:1px solid #373148;border-radius:20px;padding:9px;box-shadow:0 18px 70px #0006}.search-row{display:flex;gap:8px}.search-icon{width:46px;display:grid;place-items:center;color:#b8a7ec;font-size:20px}.search-row input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:16px;padding:10px 0}.search-row input::placeholder{color:#777487}.search-btn{border:0;border-radius:14px;padding:0 22px;background:linear-gradient(135deg,#b9a2ff,#8b5cf6);color:#130d20;font-weight:800}.modes{display:flex;gap:7px;padding:10px 6px 2px;flex-wrap:wrap}.mode{border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);padding:7px 14px;font-size:13px}.mode.active{background:#30264a;border-color:#5b4688;color:#e4d9ff}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:38px 2px 14px}.section-head h2{font-size:18px;margin:0}.section-head span{font-size:12px;color:var(--muted)}.results{display:grid;gap:10px}.track{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:linear-gradient(110deg,#171720,#12121a);border:1px solid var(--line);padding:11px;border-radius:17px;transition:.18s}.track:hover{border-color:#51416f;transform:translateY(-1px)}.cover{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#252433}.cover-placeholder{display:grid;place-items:center;color:#a78bfa;font-size:24px}.track-info{min-width:0}.track-title{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-sub{color:var(--muted);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-meta{display:flex;gap:8px;align-items:center;color:#858398;font-size:11px;margin-top:5px}.actions{display:flex;gap:7px}.icon-btn{width:39px;height:39px;border-radius:12px;border:1px solid #333344;background:#20202c;color:#c9c1e8;font-size:17px}.icon-btn:hover{background:#34284e;border-color:#7155a5}.download{background:#a78bfa;color:#160e25;border:0;font-size:14px;font-weight:800;padding:0 15px;border-radius:12px;min-height:39px}.download:disabled{opacity:.5;cursor:wait}
+    .empty{padding:38px 20px;text-align:center;color:var(--muted);background:#12121a;border:1px dashed #333344;border-radius:18px}.empty .big{font-size:32px;margin-bottom:8px}.tabs{display:flex;gap:8px}.tab{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:10px;font-size:12px}.tab.active{color:#e8ddff;border-color:#654c96;background:#2a2140}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#29243a;border:1px solid #55446f;border-radius:12px;padding:10px 16px;box-shadow:0 8px 30px #0008;z-index:10;max-width:90vw;font-size:13px}
+    .spinner{display:inline-block;width:14px;height:14px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}
+    footer{margin-top:42px;text-align:center;color:#656477;font-size:11px}
+    @media(max-width:600px){.shell{padding:16px 13px 36px}.hero{margin:26px auto 22px}.hero h1{letter-spacing:-1.3px}.top-note{display:none}.search-wrap{border-radius:17px}.search-row{gap:4px}.search-btn{padding:0 15px}.track{grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:9px}.cover{width:56px;height:56px}.download{width:39px;padding:0;font-size:0}.download:after{content:"↓";font-size:18px}.icon-btn{width:36px;height:36px}.actions{gap:5px}.track-meta{font-size:10px}}
+    @media(min-width:850px){.results{grid-template-columns:1fr 1fr}.track{min-width:0}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="logo">♫</div><span>soundwave</span></div>
+    <div class="top-note">ТВОЯ МУЗЫКА · ТВОЙ ПОИСК</div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">SoundCloud discovery</div>
+    <h1>Найди свой <span style="color:#b9a2ff">звук.</span></h1>
+    <p>Ищи треки, находи исполнителей и сохраняй любимое.</p>
+    <div class="search-wrap">
+      <div class="search-row">
+        <div class="search-icon">⌕</div>
+        <input id="query" type="search" placeholder="Название трека или имя автора..." autocomplete="off">
+        <button class="search-btn" id="searchBtn">Найти</button>
+      </div>
+      <div class="modes" id="modes">
+        <button class="mode active" data-mode="all">Всё</button>
+        <button class="mode" data-mode="track">Треки</button>
+        <button class="mode" data-mode="author">Авторы</button>
+      </div>
+    </div>
+  </section>
+  <div class="section-head">
+    <h2 id="listTitle">Результаты поиска</h2>
+    <div class="tabs">
+      <button class="tab active" data-view="search">Поиск</button>
+      <button class="tab" data-view="favorites">Избранное</button>
+      <button class="tab" data-view="history">История</button>
+    </div>
+  </div>
+  <div class="results" id="results">
+    <div class="empty" style="grid-column:1/-1"><div class="big">♫</div>Введи название трека или автора, чтобы начать поиск.</div>
+  </div>
+  <footer>Soundwave · работает внутри Telegram и в браузере</footer>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  tg?.ready(); tg?.expand();
+  const initData = tg?.initData || "";
+  const $ = (s) => document.querySelector(s);
+  const resultsEl = $("#results"), queryEl = $("#query"), searchBtn = $("#searchBtn");
+  let mode = "all", view = "search", currentResults = [];
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+  const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+  const favorites = () => load("sw_favorites");
+  const history = () => load("sw_history");
+
+  function toast(text) {
+    const el=$("#toast"); el.textContent=text; el.hidden=false;
+    clearTimeout(window.__toastTimer); window.__toastTimer=setTimeout(()=>el.hidden=true,2600);
+  }
+  function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function formatDuration(s) {
+    if (!s && s !== 0) return "";
+    s=Number(s); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  }
+  function render(items, emptyText) {
+    resultsEl.innerHTML = "";
+    if (!items.length) {
+      resultsEl.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">♫</div>${escapeHtml(emptyText)}</div>`;
+      return;
+    }
+    items.forEach(track => {
+      const fav = favorites().some(x=>x.id===track.id || x.url===track.url);
+      const el=document.createElement("article"); el.className="track";
+      const image = track.thumbnail ? `<img class="cover" src="${escapeHtml(track.thumbnail)}" loading="lazy" alt="Обложка">` : `<div class="cover cover-placeholder">♫</div>`;
+      el.innerHTML = `${image}<div class="track-info"><div class="track-title" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</div><div class="track-sub">${escapeHtml(track.artist)}</div><div class="track-meta"><span>SoundCloud</span>${track.duration?`<span>· ${escapeHtml(track.duration)}</span>`:""}</div></div><div class="actions"><button class="icon-btn fav" title="В избранное">${fav?"♥":"♡"}</button><button class="download">Скачать</button></div>`;
+      el.querySelector(".fav").addEventListener("click",()=>toggleFavorite(track));
+      el.querySelector(".download").addEventListener("click",()=>downloadTrack(track,el.querySelector(".download")));
+      resultsEl.appendChild(el);
+    });
+  }
+  function toggleFavorite(track) {
+    let list=favorites();
+    const exists=list.some(x=>x.id===track.id || x.url===track.url);
+    list=exists?list.filter(x=>x.id!==track.id && x.url!==track.url):[track,...list];
+    save("sw_favorites",list); toast(exists?"Удалено из избранного":"Добавлено в избранное");
+    if(view==="favorites") render(list,"В избранном пока пусто."); else render(currentResults,"");
+  }
+  function addHistory(query) {
+    let list=history().filter(x=>x.query.toLowerCase()!==query.toLowerCase());
+    list.unshift({query,mode,date:Date.now()}); save("sw_history",list.slice(0,30));
+  }
+  async function search() {
+    const query=queryEl.value.trim(); if(!query){toast("Введи запрос для поиска");return;}
+    if(!initData){toast("Открой Mini App через Telegram-бота");return;}
+    view="search"; setViewTabs(); searchBtn.disabled=true; searchBtn.innerHTML='<span class="spinner"></span>';
+    resultsEl.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="spinner"></span>Ищем на SoundCloud...</div>';
+    try {
+      const res=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":initData},body:JSON.stringify({query,mode})});
+      const data=await res.json(); if(!res.ok) throw new Error(data.detail||"Ошибка поиска");
+      currentResults=data.results||[]; addHistory(query); $("#listTitle").textContent=`Найдено: ${data.count}`;
+      render(currentResults,"Ничего не найдено. Попробуй другой запрос.");
+    } catch(e){resultsEl.innerHTML=`<div class="empty" style="grid-column:1/-1">${escapeHtml(e.message)}</div>`;}
+    finally{searchBtn.disabled=false;searchBtn.textContent="Найти";}
+  }
+  async function downloadTrack(track,button) {
+    if(!initData){toast("Открой приложение через Telegram");return;}
+    button.disabled=true; const old=button.textContent; button.textContent="...";
+    try {
+      const res=await fetch(`/api/download/${encodeURIComponent(track.id)}`,{headers:{"X-Telegram-Init-Data":initData}});
+      if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.detail||"Не удалось скачать");}
+      const blob=await res.blob(), url=URL.createObjectURL(blob), a=document.createElement("a");
+      a.href=url; a.download=(track.title||"track")+".mp3"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000); toast("Скачивание началось");
+    } catch(e){toast(e.message);}
+    finally{button.disabled=false;button.textContent=old;}
+  }
+  function setViewTabs(){document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));}
+  function showView(next) {
+    view=next; setViewTabs();
+    if(next==="favorites"){ $("#listTitle").textContent="Избранное"; render(favorites(),"В избранном пока пусто.");}
+    else if(next==="history"){ $("#listTitle").textContent="История поиска"; const h=history(); resultsEl.innerHTML=""; if(!h.length){render([],"История пока пуста.");return;}
+      h.forEach(item=>{const b=document.createElement("button");b.className="track";b.style.cssText="width:100%;text-align:left;color:inherit;grid-template-columns:1fr auto";b.innerHTML=`<span><b>${escapeHtml(item.query)}</b><small style="display:block;color:#9292a5">${escapeHtml(item.mode)} · ${new Date(item.date).toLocaleString()}</small></span><span>↗</span>`;b.addEventListener("click",()=>{queryEl.value=item.query;mode=item.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x.dataset.mode===mode));search();});resultsEl.appendChild(b);});
+    } else { $("#listTitle").textContent="Результаты поиска"; render(currentResults,"Введи запрос для поиска.");}
+  }
+  searchBtn.addEventListener("click",search);
+  queryEl.addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+  document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));}));
+  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  // Telegram colors are optional; preserve the selected dark visual identity.
+})();
+</script>
+</body>
+</html>
